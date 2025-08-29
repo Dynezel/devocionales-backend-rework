@@ -41,7 +41,7 @@ public class SeguridadWeb {
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOrigin("http://localhost:5173"); // Modificar luego a la URL del frontend desplegado
+        config.addAllowedOrigin("https://devocionales-app-frontend.vercel.app/"); // Modificar luego a la URL del frontend desplegado
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
         config.setAllowCredentials(true); // Permitir cookies de sesión
