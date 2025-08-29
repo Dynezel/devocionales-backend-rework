@@ -49,7 +49,7 @@ public class DevocionalServicio {
     }
 
     @Transactional
-    public boolean modificarDevocional(int id, String titulo, String contenido) {
+    public boolean modificarDevocional(Long id, String titulo, String contenido) {
         Optional<Devocional> respuesta = devocionalRepositorio.findById(id);
         if (respuesta.isPresent()) {
             Devocional devocional = respuesta.get();
@@ -67,12 +67,12 @@ public class DevocionalServicio {
         return devocionalRepositorio.findAll();
     }
 
-    public DetallesDevocionalConAutor obtenerDevocionalPorId(int id) {
+    public DetallesDevocionalConAutor obtenerDevocionalPorId(Long id) {
         return devocionalRepositorio.findById(id)
                 .map(DetallesDevocionalConAutor::new) // crea el DTO si existe
                 .orElseThrow(() -> new EntityNotFoundException("Devocional con id " + id + " no encontrado"));
     }
-    public Devocional obtenerPorId(int id) {
+    public Devocional obtenerPorId(Long id) {
         return devocionalRepositorio.findById(id).orElseThrow(() -> new RuntimeException("Devocional no encontrado"));
     }
 
@@ -85,7 +85,7 @@ public class DevocionalServicio {
     }
 
     @Transactional
-    public void eliminarDevocional(int id) throws Exception {
+    public void eliminarDevocional(Long id) throws Exception {
         Optional<Devocional> devocionalOpt = devocionalRepositorio.findById(id);
         if (devocionalOpt.isPresent()) {
             Devocional devocional = devocionalOpt.get();

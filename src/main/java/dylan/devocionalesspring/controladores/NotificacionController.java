@@ -1,5 +1,6 @@
 package dylan.devocionalesspring.controladores;
 
+import dylan.devocionalesspring.dto.NotificacionDTO;
 import dylan.devocionalesspring.entidades.Notificacion;
 import dylan.devocionalesspring.servicios.NotificacionServicio;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/notificaciones")
@@ -18,14 +18,13 @@ public class NotificacionController {
     private NotificacionServicio notificacionServicio;
 
     @GetMapping("/{usuarioReceptorId}")
-    public List<Notificacion> obtenerNotificaciones(@PathVariable Long usuarioReceptorId) {
+    public List<NotificacionDTO> obtenerNotificaciones(@PathVariable Long usuarioReceptorId) {
         return notificacionServicio.obtenerNotificaciones(usuarioReceptorId);
     }
 
     @GetMapping("/no-leidas/{usuarioReceptorId}")
-    public List<Notificacion> obtenerNotificacionesNoLeidas(@PathVariable Long usuarioReceptorId) {
-        List<Notificacion> notificaciones = notificacionServicio.obtenerNotificaciones(usuarioReceptorId);
-        return notificaciones.stream().filter(notificacion -> !notificacion.isVisto()).collect(Collectors.toList());
+    public List<NotificacionDTO> obtenerNotificacionesNoLeidas(@PathVariable Long usuarioReceptorId) {
+        return notificacionServicio.obtenerNotificacionesNoLeidas(usuarioReceptorId);
     }
 
     @PutMapping("/marcar-como-leida/{id}")

@@ -47,7 +47,7 @@ public class ComentarioServicio {
     private NotificacionRepositorio notificacionRepositorio;
 
     @Transactional
-    public List<ComentarioSinDevocional> obtenerComentariosPorDevocional(int devocionalId) {
+    public List<ComentarioSinDevocional> obtenerComentariosPorDevocional(Long devocionalId) {
         Devocional devocional = devocionalRepositorio.findById(devocionalId)
                 .orElseThrow(() -> new IllegalArgumentException("Devocional no encontrado"));
 
@@ -59,7 +59,7 @@ public class ComentarioServicio {
 
 
     @Transactional
-    public ComentarioDTO crearComentario(String email, int devocionalId, Comentario comentario, Long usuarioReceptorId) throws Exception {
+    public ComentarioSinDevocional crearComentario(String email, Long devocionalId, Comentario comentario) throws Exception {
         Usuario usuario = usuarioServicio.obtenerPerfilUsuario(email);
 
         Devocional devocional = devocionalRepositorio.findById(devocionalId)
@@ -80,9 +80,9 @@ public class ComentarioServicio {
         usuarioRepositorio.save(usuario);
         devocionalRepositorio.save(devocional);
 
-        if (!usuario.getIdUsuario().equals(usuarioReceptorId)) { // Evitar notificación si el usuario comenta en su propio devocional
+        if (!usuario.getIdUsuario().equals(devocional.getAutor().getIdUsuario())) { // Evitar notificación si el usuario comenta en su propio devocional
             // URL de notificación para dirigir al devocional comentado
-            String urlNotificacion = "/devocional/" + devocionalId + "?autorId=" + usuarioReceptorId;
+            String urlNotificacion = "/devocional/" + devocionalId;
 
             // Buscar si ya existe una notificación de comentario en este devocional
             Optional<Notificacion> notificacionExistente = notificacionRepositorio.findByTipoAndUsuarioEmisorIdAndUrl(
@@ -94,16 +94,14 @@ public class ComentarioServicio {
                 notificacionServicio.crearNotificacion(
                         "comentario",
                         usuario.getNombre() + " ha comentado en tu devocional",
-                        Collections.singletonList(usuarioReceptorId),
+                        devocional.getAutor().getIdUsuario(),
                         usuario.getIdUsuario(),
                         urlNotificacion
                 );
             }
         }
-
-        return new ComentarioDTO(comentarioGuardado);
+        return new ComentarioSinDevocional(comentarioGuardado);
     }
-
 
     @Transactional
     public ComentarioDTO actualizarComentario(Comentario comentario) {
@@ -132,7 +130,7 @@ public class ComentarioServicio {
     }
 
     @Transactional
-    public void eliminarComentariosDeDevocional(int devocionalId) throws Exception {
+    public void eliminarComentariosDeDevocional(Long devocionalId) throws Exception {
         Devocional devocional = devocionalRepositorio.findById(devocionalId)
                 .orElseThrow(() -> new Exception("Devocional no encontrado"));
 
@@ -143,7 +141,7 @@ public class ComentarioServicio {
     }
 
     @Transactional
-    public void eliminarComentariosPorDevocional(int devocionalId) throws Exception {
+    public void eliminarComentariosPorDevocional(Long devocionalId) throws Exception {
         Devocional devocional = devocionalRepositorio.findById(devocionalId)
                 .orElseThrow(() -> new Exception("Devocional no encontrado"));
 

@@ -42,7 +42,7 @@ public class MensajeServicio {
         Notificacion notificacion = notificacionServicio.crearNotificacion(
                 "mensaje",
                 mensaje.getEmisor().getNombre() + " Te ha enviado un mensaje",
-                Collections.singletonList(mensaje.getReceptor().getIdUsuario()),
+                mensaje.getReceptor().getIdUsuario(),
                 mensaje.getEmisor().getIdUsuario(),
                 "/asdas"
         );

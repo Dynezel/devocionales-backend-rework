@@ -1,8 +1,11 @@
 package dylan.devocionalesspring.controladores;
 
-import dylan.devocionalesspring.entidades.MeGusta;
+import dylan.devocionalesspring.dto.MeGustaDTO;
+import dylan.devocionalesspring.dto.MeGustaResponse;
+import dylan.devocionalesspring.entidades.Devocional;
 import dylan.devocionalesspring.entidades.Usuario;
 import dylan.devocionalesspring.excepciones.UsuarioNoEncontradoExcepcion;
+import dylan.devocionalesspring.servicios.DevocionalServicio;
 import dylan.devocionalesspring.servicios.MeGustaServicio;
 import dylan.devocionalesspring.servicios.UsuarioServicio;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,32 +15,45 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
+@RequestMapping("/devocionales")
 public class MeGustaControlador {
 
     @Autowired
     private MeGustaServicio meGustaServicio;
 
     @Autowired
-    UsuarioServicio usuarioServicio;
+    private UsuarioServicio usuarioServicio;
 
-    @PostMapping("/devocionales/{devocionalId}/megusta")
-    public ResponseEntity<MeGusta> toggleMeGusta(@PathVariable Long devocionalId, Long usuarioId, Long usuarioReceptorId) throws UsuarioNoEncontradoExcepcion {
-
-        MeGusta meGusta = meGustaServicio.toggleMeGusta(usuarioId, Math.toIntExact(devocionalId), usuarioReceptorId);
-        return new ResponseEntity<>(meGusta, meGusta == null ? HttpStatus.OK : HttpStatus.CREATED);
+    @Autowired
+    private DevocionalServicio devocionalServicio;
+    @PostMapping("/{devocionalId}")
+    public ResponseEntity<MeGustaResponse> toggleMeGusta(
+            @PathVariable Long devocionalId,
+            Authentication authentication
+    ) throws Exception {
+        MeGustaResponse response = meGustaServicio.toggleMeGusta(devocionalId, authentication);
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/devocionales/{devocionalId}/megusta")
-    public ResponseEntity<List<MeGusta>> obtenerMeGustasPorDevocional(@PathVariable int devocionalId) {
-        List<MeGusta> meGustas = meGustaServicio.obtenerMeGustasPorDevocional(devocionalId);
-        return new ResponseEntity<>(meGustas, HttpStatus.OK);
+    @GetMapping("/{devocionalId}/megusta")
+    public List<MeGustaDTO> obtenerMeGustasPorDevocional(@PathVariable Long devocionalId) {
+        Devocional devocional = devocionalServicio.obtenerPorId(devocionalId);
+        return meGustaServicio.obtenerMeGustasPorDevocional(devocional)
+                .stream()
+                .map(mg -> new MeGustaDTO(mg.getId(), mg.getUsuario(), mg.getDevocional()))
+                .toList();
     }
 
     @GetMapping("/usuarios/{usuarioId}/megusta")
-    public ResponseEntity<List<MeGusta>> obtenerMeGustasPorUsuario(@PathVariable Long usuarioId) {
-        List<MeGusta> meGustas = meGustaServicio.obtenerMeGustasPorUsuario(usuarioId);
-        return new ResponseEntity<>(meGustas, HttpStatus.OK);
+    public List<MeGustaDTO> obtenerMeGustasPorUsuario(@PathVariable Long usuarioId)
+            throws UsuarioNoEncontradoExcepcion {
+        Usuario usuario = usuarioServicio.obtenerUsuarioPorId(usuarioId);
+        return meGustaServicio.obtenerMeGustasPorUsuario(usuario)
+                .stream()
+                .map(mg -> new MeGustaDTO(mg.getId(), mg.getUsuario(), mg.getDevocional()))
+                .toList();
     }
 }

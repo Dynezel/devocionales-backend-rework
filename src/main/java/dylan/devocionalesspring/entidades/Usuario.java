@@ -46,7 +46,7 @@ public class Usuario implements Serializable {
     @OneToMany(mappedBy = "autor" ,fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Devocional> devocionales;
 
-    @OneToMany(mappedBy = "usuarioId", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MeGusta> meGustas = new ArrayList<>();
 
 
@@ -61,12 +61,10 @@ public class Usuario implements Serializable {
     public Usuario(Long idUsuario) {
         this.idUsuario = idUsuario;
     }
-
     public void addDevocional(Devocional devocional) {
         devocionales.add(devocional);
         devocional.setAutor(this);
     }
-
     public List<DevocionalDTO> transformarADevocionalDTO(List<Devocional> devocional) {
          List<DevocionalDTO> devocionales = new ArrayList<DevocionalDTO>(
                 devocional.stream()
@@ -75,6 +73,3 @@ public class Usuario implements Serializable {
         return devocionales;
     }
 }
-
-
-// private String resetPwToken;

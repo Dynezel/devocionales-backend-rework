@@ -26,7 +26,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws-notifications")
-                .setAllowedOrigins("https://devocionales-app-frontend.vercel.app", "http://localhost:5173") //Eliminar localhost en producción (Cuando llegue hasta ahi)
+                .setAllowedOrigins("https://devocionales-app-frontend.vercel.app")
                 .setHandshakeHandler(new CustomHandshakeHandler())
                 .withSockJS();
     }

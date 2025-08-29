@@ -11,8 +11,11 @@ public class MeGusta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private Long usuarioId;
-    private Long devocionalId;
+    @ManyToOne
+    @JoinColumn(name = "usuario_id_usuario")
+    private Usuario usuario;
+    @ManyToOne
+    @JoinColumn(name = "devocional_id")
+    private Devocional devocional;
 
 }

@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface DevocionalRepositorio extends JpaRepository<Devocional, Integer> {
+public interface DevocionalRepositorio extends JpaRepository<Devocional, Long> {
 
     // Método para buscar devocionales por nombre
     @Query("SELECT d FROM Devocional d WHERE LOWER(d.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) ORDER BY d.fechaCreacion DESC")

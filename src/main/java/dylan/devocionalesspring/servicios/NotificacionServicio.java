@@ -1,14 +1,18 @@
 package dylan.devocionalesspring.servicios;
 
+import dylan.devocionalesspring.dto.NotificacionDTO;
 import dylan.devocionalesspring.entidades.Notificacion;
+import dylan.devocionalesspring.entidades.Usuario;
 import dylan.devocionalesspring.repositorios.NotificacionRepositorio;
+import dylan.devocionalesspring.repositorios.UsuarioRepositorio;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class NotificacionServicio {
@@ -16,14 +20,41 @@ public class NotificacionServicio {
     @Autowired
     private NotificacionRepositorio notificacionRepositorio;
 
-    public List<Notificacion> obtenerNotificaciones(Long usuarioId) {
-        return notificacionRepositorio.findByUsuarioReceptorId(Collections.singletonList(usuarioId));
-    }
+    @Autowired
+    private UsuarioRepositorio usuarioRepositorio;
 
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
 
-    public Notificacion crearNotificacion(String tipo, String mensaje, List<Long> usuarioReceptorId, Long usuarioEmisorId, String url) {
+    public List<NotificacionDTO> obtenerNotificaciones(Long usuarioId) {
+        List<Notificacion> notificaciones = notificacionRepositorio.findByUsuarioReceptorId(usuarioId);
+        return notificaciones.stream().map(this::mapToDTO).collect(Collectors.toList());
+    }
+
+    public List<NotificacionDTO> obtenerNotificacionesNoLeidas(Long usuarioId) {
+        List<Notificacion> notificaciones = notificacionRepositorio.findByUsuarioReceptorIdAndVistoFalse(usuarioId);
+        return notificaciones.stream().map(this::mapToDTO).collect(Collectors.toList());
+    }
+
+    private NotificacionDTO mapToDTO(Notificacion n) {
+        Usuario emisor = usuarioRepositorio.findById(n.getUsuarioEmisorId())
+                .orElseThrow(() -> new RuntimeException("Usuario emisor no encontrado"));
+
+        return new NotificacionDTO(
+                n.getId(),
+                n.getTipo(),
+                n.getMensaje(),
+                n.getUsuarioReceptorId(),
+                n.getUsuarioEmisorId(),
+                emisor.getNombre(),
+                emisor.getFotoPerfil(),
+                n.getUrl(),
+                n.isVisto(),
+                n.getTimestamp()
+        );
+    }
+
+    public Notificacion crearNotificacion(String tipo, String mensaje, Long usuarioReceptorId, Long usuarioEmisorId, String url) {
         Notificacion notificacion = new Notificacion();
         notificacion.setTipo(tipo);
         notificacion.setMensaje(mensaje);
@@ -35,20 +66,14 @@ public class NotificacionServicio {
 
         Notificacion guardada = notificacionRepositorio.save(notificacion);
 
-        // Enviar notificación por WebSocket a cada receptor
-        for (Long receptorId : usuarioReceptorId) {
-            messagingTemplate.convertAndSendToUser(
-                    receptorId.toString(),
-                    "/queue/notificaciones",
-                    guardada
-            );
-        }
+        // Enviar notificación por WebSocket
+        messagingTemplate.convertAndSendToUser(
+                usuarioReceptorId.toString(),
+                "/queue/notificaciones",
+                mapToDTO(guardada)
+        );
 
         return guardada;
-    }
-
-    public List<Notificacion> obtenerNotificacionesNoLeidas(Long usuarioId) {
-        return notificacionRepositorio.findByUsuarioReceptorIdAndVistoFalse(Collections.singletonList(usuarioId));
     }
 
     public Notificacion marcarComoLeida(Long notificacionId) {

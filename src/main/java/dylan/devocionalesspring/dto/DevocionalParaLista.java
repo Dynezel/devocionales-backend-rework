@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record DevocionalParaLista(
-        int id,
+        Long id,
         String titulo,
         LocalDateTime fechaCreacion,
         Long idUsuario) {

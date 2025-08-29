@@ -67,7 +67,7 @@ public class DevocionalControlador {
     }
 
     @PutMapping("/modificar/{id}")
-    public boolean modificarDevocional(@PathVariable int id, @RequestBody Devocional devocional) {
+    public boolean modificarDevocional(@PathVariable Long id, @RequestBody Devocional devocional) {
         return devocionalServicio.modificarDevocional(id, devocional.getTitulo(), devocional.getContenido());
     }
 
@@ -77,7 +77,7 @@ public class DevocionalControlador {
     }
 
     @GetMapping("/encontrar/{id}")
-    public ResponseEntity<DetallesDevocionalConAutor> encontrarDevocionalPorId(@PathVariable int id) {
+    public ResponseEntity<DetallesDevocionalConAutor> encontrarDevocionalPorId(@PathVariable Long id) {
         try {
             return ResponseEntity.ok(devocionalServicio.obtenerDevocionalPorId(id));
         } catch (EntityNotFoundException e) {
@@ -92,9 +92,9 @@ public class DevocionalControlador {
     }
 
     @DeleteMapping("/eliminar/{id}")
-    public ResponseEntity<Void> eliminarDevocional(@PathVariable int id, Authentication authentication) throws Exception {
+    public ResponseEntity<Void> eliminarDevocional(@PathVariable Long id, Authentication authentication) throws Exception {
         String email = authentication.getName();
-        UsuarioConDevocional usuario = usuarioServicio.obtenerPerfilConDevocionales(email);
+        UsuarioConDevocional usuario = usuarioServicio.obtenerPerfilUsuarioConAmigos(email);
 
         Optional<Devocional> devocionalOpt = devocionalRepositorio.findById(id);
 

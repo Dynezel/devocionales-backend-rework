@@ -19,7 +19,7 @@ public class Notificacion {
     private Long id;
     private String tipo; // Ej: mensaje, like, seguimiento
     private String mensaje;
-    private List<Long> usuarioReceptorId;
+    private Long usuarioReceptorId;
     private Long usuarioEmisorId;
     private String url;
     private boolean visto;

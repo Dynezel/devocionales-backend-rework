@@ -28,7 +28,7 @@ public class SeguidorServicio {
         notificacionServicio.crearNotificacion(
                 "seguimiento",
                 seguidor.getUsuario().getNombre() + " ha comenzado a seguirte",
-                Collections.singletonList(seguidoId),
+                seguidoId,
                 usuarioId,
                 "/perfil/" + usuarioId
         );

@@ -7,18 +7,18 @@ import dylan.devocionalesspring.entidades.MeGusta;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public record DevocionalDTO(int id,
+public record DevocionalDTO(Long id,
                             String titulo,
                             String contenido,
                             LocalDateTime fechaCreacion,
                             int vistas,
-                            List<MeGusta> meGustas,
-                            List<Comentario> comentarios) {
+                            List<MeGustaDTO> meGustas,
+                            List<ComentarioSinDevocional> comentarios) {
     public DevocionalDTO(Devocional devocional) {
         this(
                 devocional.getId(), devocional.getTitulo(), devocional.getContenido(),
                 devocional.getFechaCreacion(), devocional.getVistas(),
-                devocional.getMeGustas(), devocional.getComentarios()
+                devocional.getMeGustas().stream().map(MeGustaDTO::new).toList(), devocional.hacerComentarioSinDevocional(devocional.getComentarios())
         );
     }
 

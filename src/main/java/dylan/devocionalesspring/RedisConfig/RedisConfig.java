@@ -22,11 +22,14 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Configuration
 public class RedisConfig {
 
-    private final String redisHost = "shining-ram-5011.upstash.io";
+    @Value("${REDIS_HOST}")
+    private String redisHost;
 
-    private final int redisPort = 6379;
+    @Value("${REDIS_PORT}")
+    private int redisPort;
 
-    private String redisPassword = "AROTAAIjcDFmYTNmMDI1Mjc1MTk0N2MzODZkYzJlNGNlM2IyZTI3M3AxMA";
+    @Value("${REDIS_PASSWORD}")
+    private String redisPassword;
 
     /**
      * Lettuce ClientResources for Redis Pub/Sub, with proper shutdown handling.

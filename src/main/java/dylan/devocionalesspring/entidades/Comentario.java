@@ -1,6 +1,7 @@
 package dylan.devocionalesspring.entidades;
 
 import dylan.devocionalesspring.dto.DevocionalDTO;
+import dylan.devocionalesspring.dto.MeGustaDTO;
 import dylan.devocionalesspring.dto.UsuarioDTO;
 import dylan.devocionalesspring.dto.UsuarioParaComentario;
 import jakarta.persistence.*;
@@ -55,7 +56,7 @@ public class Comentario {
         return new DevocionalDTO(
                 devocional.getId(), devocional.getTitulo(), devocional.getContenido(),
                 devocional.getFechaCreacion(), devocional.getVistas(),
-                devocional.getMeGustas(), devocional.getComentarios()
+                devocional.getMeGustas().stream().map(MeGustaDTO::new).toList(), devocional.hacerComentarioSinDevocional(devocional.getComentarios())
         );
     }
 }

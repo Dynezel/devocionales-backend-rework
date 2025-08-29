@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public record DevocionalConAutor(int id,
+public record DevocionalConAutor(Long id,
                                  String titulo,
                                  String contenido,
                                  LocalDateTime fechaCreacion,

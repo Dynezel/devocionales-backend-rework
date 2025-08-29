@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Entity
@@ -19,7 +20,7 @@ public class Devocional {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
     private String titulo;
     private String contenido;
     private LocalDateTime fechaCreacion;
@@ -31,7 +32,7 @@ public class Devocional {
     @JoinColumn(name = "autor_id_usuario")
     private Usuario autor;
 
-    @OneToMany(mappedBy = "devocionalId", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "devocional", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MeGusta> meGustas = new ArrayList<>();
 
     @OneToMany(mappedBy = "devocional" ,fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
@@ -65,6 +66,11 @@ public class Devocional {
         return comentarios.stream()
                 .map(ComentarioSinDevocional::new) // usa el constructor que recibe Comentario
                 .collect(Collectors.toList());
+    }
+
+    public void addMeGusta(MeGusta meGusta) {
+        meGustas.add(meGusta);
+        meGusta.setDevocional(this);
     }
 }
 

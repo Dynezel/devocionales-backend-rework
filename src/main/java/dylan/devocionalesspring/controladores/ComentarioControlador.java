@@ -42,14 +42,12 @@ public class ComentarioControlador {
 
 
     @PostMapping("/devocionales/{devocionalId}/comentarios")
-    public ResponseEntity<ComentarioDTO> crearComentario(@PathVariable int devocionalId,
+    public ResponseEntity<ComentarioSinDevocional> crearComentario(@PathVariable Long devocionalId,
                                                       @RequestBody Comentario comentario,
-                                                      @RequestParam Long usuarioId,
                                                       Authentication authentication) {
         try {
-            System.out.println("Id del usuario receptor: " + usuarioId);
             String email = authentication.getName();
-            ComentarioDTO nuevoComentario = comentarioServicio.crearComentario(email, devocionalId, comentario, usuarioId);
+            ComentarioSinDevocional nuevoComentario = comentarioServicio.crearComentario(email, devocionalId, comentario);
             return new ResponseEntity<>(nuevoComentario, HttpStatus.CREATED);
         } catch (Exception e) {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
@@ -58,7 +56,7 @@ public class ComentarioControlador {
 
     @GetMapping("/devocionales/{devocionalId}/comentarios")
     public ResponseEntity<List<ComentarioSinDevocional>> obtenerComentariosEnDevocional(
-            @PathVariable int devocionalId) {
+            @PathVariable Long devocionalId) {
         try {
             List<ComentarioSinDevocional> comentarios = comentarioServicio.obtenerComentariosPorDevocional(devocionalId);
             return ResponseEntity.ok(comentarios);
@@ -102,7 +100,7 @@ public class ComentarioControlador {
     }
 
     @DeleteMapping("/devocionales/{devocionalId}/comentarios")
-    public ResponseEntity<Void> eliminarComentariosPorDevocional(@PathVariable int devocionalId) {
+    public ResponseEntity<Void> eliminarComentariosPorDevocional(@PathVariable Long devocionalId) {
         try {
             comentarioServicio.eliminarComentariosPorDevocional(devocionalId);
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);

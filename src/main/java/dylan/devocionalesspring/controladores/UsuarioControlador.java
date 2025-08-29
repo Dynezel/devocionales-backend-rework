@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import dylan.devocionalesspring.dto.UsuarioConDevocional;
 import dylan.devocionalesspring.dto.UsuarioDTO;
 import dylan.devocionalesspring.entidades.Devocional;
 import dylan.devocionalesspring.entidades.Usuario;
@@ -74,10 +75,10 @@ public class UsuarioControlador {
 
     // Endpoint para obtener el perfil del usuario
     @GetMapping("/perfil")
-    public UsuarioDTO obtenerPerfilUsuario(Authentication authentication) throws UsuarioNoEncontradoExcepcion {
+    public UsuarioConDevocional obtenerPerfilUsuario(Authentication authentication) throws UsuarioNoEncontradoExcepcion {
         if (authentication != null) {
             String email = authentication.getName();
-            return new UsuarioDTO(usuarioServicio.obtenerPerfilUsuario(email));
+            return usuarioServicio.obtenerPerfilUsuarioConAmigos(email);
         } else {
             return null;
         }
@@ -104,8 +105,8 @@ public class UsuarioControlador {
     }
 
     @GetMapping("/perfil/{idUsuario}")
-    public Usuario obtenerCualquierPerfilUsuario(@PathVariable Long idUsuario) throws UsuarioNoEncontradoExcepcion {
-        return usuarioServicio.obtenerUsuarioPorId(idUsuario);
+    public UsuarioConDevocional obtenerCualquierPerfilUsuario(@PathVariable Long idUsuario) throws UsuarioNoEncontradoExcepcion {
+        return new UsuarioConDevocional(usuarioServicio.obtenerUsuarioPorId(idUsuario));
     }
 
     // Endpoint para modificar los datos del usuario

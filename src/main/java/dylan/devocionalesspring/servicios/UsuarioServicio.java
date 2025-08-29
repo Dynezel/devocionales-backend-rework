@@ -47,6 +47,8 @@ public class UsuarioServicio implements UserDetailsService {
     private AmistadRepositorio amistadRepositorio;
     @Autowired
     private NotificacionServicio notificacionServicio;
+    @Autowired
+    private AmistadServicio amistadServicio;
     private HttpServletRequest request;
     private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     //@Autowired
@@ -124,7 +126,7 @@ public class UsuarioServicio implements UserDetailsService {
                 Notificacion notificacion = notificacionServicio.crearNotificacion(
                         "devocionalcreado",
                         usuario.getNombre() + " ha publicado un nuevo devocional: " + devocionalGuardado.getTitulo(),
-                        Collections.singletonList(amigo.getIdUsuario()),
+                        amigo.getIdUsuario(),
                         usuario.getIdUsuario(),
                         urlNotificacion
                 );
@@ -212,13 +214,21 @@ public class UsuarioServicio implements UserDetailsService {
         usuario.setFotoPerfil(usuario.getFotoPerfil());
         return (usuario);
     }
-    public UsuarioConDevocional obtenerPerfilConDevocionales(String email) throws UsuarioNoEncontradoExcepcion {
+    public UsuarioConDevocional obtenerPerfilUsuarioConAmigos(String email) throws UsuarioNoEncontradoExcepcion {
         Usuario usuario = usuarioRepositorio.buscarPorEmail(email);
-        if (usuario == null) {
-            throw new UsuarioNoEncontradoExcepcion("No se encontró un usuario con el email: " + email);
-        }
-        usuario.setFotoPerfil(usuario.getFotoPerfil());
-        return new UsuarioConDevocional(usuario);
+        List<Usuario> amigos = obtenerAmigos(usuario.getIdUsuario()); // retorna usuarios con estado ACEPTADA
+        return new UsuarioConDevocional(usuario, amigos);
+    }
+    public List<Usuario> obtenerAmigos(Long usuarioId) {
+        Usuario usuario = new Usuario(usuarioId);
+        List<Amistad> amistades = amistadRepositorio.findByUsuarioSolicitanteOrUsuarioAmigoAndEstado(
+                usuario, usuario, Amistad.EstadoAmistad.ACEPTADA);
+
+        return amistades.stream()
+                .map(a -> a.getUsuarioSolicitante().getIdUsuario().equals(usuarioId)
+                        ? a.getUsuarioAmigo()
+                        : a.getUsuarioSolicitante())
+                .toList();
     }
 
     public Usuario obtenerUsuarioPorId(Long idUsuario) throws UsuarioNoEncontradoExcepcion {
@@ -319,7 +329,7 @@ public class UsuarioServicio implements UserDetailsService {
         comentarioRepositorio.delete(comentario);
     }
 
-    private void eliminarDevocional(int devocionalId) throws Exception {
+    private void eliminarDevocional(Long devocionalId) throws Exception {
         Devocional devocional = devocionalRepositorio.findById(devocionalId)
                 .orElseThrow(() -> new Exception("Devocional no encontrado"));
 
